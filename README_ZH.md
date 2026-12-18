@@ -4,6 +4,11 @@
 
 浏览器和 SIP 话机可以加入同一个语音房间。Rust 网关负责接入，C++ 引擎负责混音，PostgreSQL 保存业务数据。
 
+<p align="center">
+  <a href=".github/screenshots/admin-panel.png"><img src=".github/screenshots/admin-panel.png" width="64%" alt="管理台运行概览，当前两路通话，媒体节点在线"></a>
+  <a href=".github/screenshots/voice-room.png"><img src=".github/screenshots/voice-room.png" width="33%" alt="语音房间 123，两个 WebRTC 端点已连接"></a>
+</p>
+
 ## 启动
 
 在 Linux 上安装 Docker Compose、OpenSSL 和 curl，在仓库根目录执行以下命令。首次运行会生成 `.env`，后续启动沿用原密码和令牌。

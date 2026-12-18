@@ -4,6 +4,11 @@
 
 Browsers and SIP phones can talk in the same room. A Rust gateway handles calls, a C++ engine mixes audio and PostgreSQL stores application data.
 
+<p align="center">
+  <a href=".github/screenshots/admin-panel.png"><img src=".github/screenshots/admin-panel.png" width="64%" alt="Admin console showing two active calls and a healthy mixer"></a>
+  <a href=".github/screenshots/voice-room.png"><img src=".github/screenshots/voice-room.png" width="33%" alt="Voice room 123 with two connected WebRTC participants"></a>
+</p>
+
 ## First call on Linux
 
 Install Docker Compose, OpenSSL and curl. Run the following from the repository root. The first run creates `.env`. Keep it for subsequent starts.

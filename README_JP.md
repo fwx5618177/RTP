@@ -4,6 +4,11 @@
 
 ブラウザーと SIP 電話機で同じルームに参加できます。Rust ゲートウェイが通話を処理し、C++ エンジンが音声を合成します。データは PostgreSQL に保存します。
 
+<p align="center">
+  <a href=".github/screenshots/admin-panel.png"><img src=".github/screenshots/admin-panel.png" width="64%" alt="管理画面の稼働状況。通話中の端末は 2 台、ミキサーはオンライン"></a>
+  <a href=".github/screenshots/voice-room.png"><img src=".github/screenshots/voice-room.png" width="33%" alt="音声ルーム 123 に WebRTC 端末 2 台が接続中"></a>
+</p>
+
 ## 起動
 
 Linux に Docker Compose、OpenSSL、curl をインストールし、リポジトリのルートで実行します。初回に作成される `.env` は次回以降も使用します。
