@@ -1,32 +1,14 @@
-# Description
+## Change
 
-Please include a summary of the change and which issue is fixed. Please also include relevant motivation and context. List any dependencies that are required for this change.
+Explain the problem and the resulting behavior. Link the issue if applicable.
 
-Fixes # (issue)
+## Verification
 
-## Type of change
+List the commands you ran and the results. Note any checks you skipped. For media or failover changes, include the topology, number of participants, duration, fault, audio gaps and loss.
 
-Please delete options that are not relevant.
+## Deployment impact
 
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] This change requires a documentation update
+Describe any changes to API clients, the RTM protocol, database migrations, configuration or upgrade order. Include rollback considerations when relevant.
 
-# How Has This Been Tested?
-
-Please describe the tests that you ran to verify your changes. Provide instructions so we can reproduce. Please also list any relevant details for your test configuration
-
-- [ ] Test A
-- [ ] Test B
-
-# Checklist:
-
-- [ ] My code follows the style guidelines of this project
-- [ ] I have performed a self-review of my own code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have made corresponding changes to the documentation
-- [ ] My changes generate no new warnings
-- [ ] I have added tests that prove my fix is effective or that my feature works
-- [ ] New and existing unit tests pass locally with my changes
-- [ ] Any dependent changes have been merged and published in downstream modules
+- [ ] Updated the affected tests and documentation.
+- [ ] Removed credentials, raw SDP, recordings and identifying details from examples and logs.

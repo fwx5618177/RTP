@@ -1,12 +1,46 @@
-/vendor/
-/.idea
-/.vscode
-/.DS_Store
-/composer.lock
-/logs/
-/runtime/
+# Cargo, native builds and local debugging
+/.cache/
+target/
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+*.o
+*.obj
+*.a
+*.dylib
+*.so
+*.dSYM/
+*.profraw
+*.profdata
+/coverage/
 
-.env
-.phpunit.result.cache
-.php-cs-fixer.cache
+# Browser tests
 node_modules/
+npm-debug.log*
+
+# Local credentials and account exports
+.env
+.env.*
+!.env.example
+!.env.sample
+export.json
+sip-digest.json
+/sip-tls/
+/media-tls/
+*.key
+*.pem
+*.p12
+
+# Runtime data
+logs/
+*.log.gz
+pgdata/
+
+# Local logs, editors and macOS metadata
+*.log
+.idea/
+.vscode/
+.DS_Store

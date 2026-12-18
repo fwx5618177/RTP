@@ -1,0 +1,7 @@
+{
+  "name": "rtp-e2e",
+  "private": true,
+  "devDependencies": {
+    "puppeteer-core": "26.2.0"
+  }
+}

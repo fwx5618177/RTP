@@ -1,0 +1,104 @@
+name: Native RTC
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: rtp_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s
+          --health-timeout 3s --health-retries 20
+    env:
+      RTP_TEST_DATABASE_URL: postgresql://postgres:test-only@127.0.0.1:5432/rtp_test
+      MEDIA_TOKEN: ci-media
+      RTP_TOKEN: ci-admin
+      POSTGRES_PASSWORD: ci-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: rustup component add rustfmt clippy
+      - name: Build and test C++ engine
+        run: |
+          cmake -S media-engine -B media-engine/build -DRTP_BUILD_SERVER=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build media-engine/build --parallel
+          ctest --test-dir media-engine/build --output-on-failure
+          cmake -S media-engine -B build/lib -DRTP_BUILD_SERVER=OFF
+          cmake --build build/lib --parallel
+          cmake --install build/lib --prefix "$RUNNER_TEMP/media"
+          ctest --test-dir build/lib --output-on-failure
+      - name: Build and test Rust gateway
+        working-directory: gateway
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo build --locked
+          cargo test --locked --example webrtc_load
+          cargo build --locked --example webrtc_load
+          DATABASE_URL="$RTP_TEST_DATABASE_URL" RTP_SQL_DIR=/nonexistent target/debug/rtp-bridge migrate
+          DATABASE_URL="$RTP_TEST_DATABASE_URL" target/debug/rtp-bridge migrate
+      - run: npm ci --prefix tests/e2e --ignore-scripts
+      - name: Verify PostgreSQL replication and promotion on private sockets
+        run: |
+          if ! test -x "$(pg_config --bindir)/initdb"; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql
+          fi
+          PATH="$(pg_config --bindir):$PATH" node tests/e2e/postgres.mjs
+      - name: Cross-gateway SIP, HTTP, WebSocket and Firefox audio
+        run: |
+          media-engine/build/rtp-media &
+          media_pid=$!
+          trap 'kill "$media_pid"' EXIT
+          (cd gateway && cargo test --locked -- --include-ignored --test-threads=1)
+          RTP_LOAD_NATIVE_BIN=gateway/target/debug/examples/webrtc_load node --test tests/e2e/*.test.mjs
+          node tests/e2e/api.mjs
+          node tests/e2e/media.mjs
+          node tests/e2e/cluster.mjs
+          RTC_PORT_COUNT=2 RTP_LOAD_NATIVE_BIN=gateway/target/debug/examples/webrtc_load node tests/e2e/distributed.mjs 2 9
+          set -o pipefail
+          MEDIA_PROTOCOL=rtm2 RTP_LOAD_REORDER=gateway RTC_PORT_COUNT=2 RTP_LOAD_NATIVE_BIN=gateway/target/debug/examples/webrtc_load \
+            node tests/e2e/distributed.mjs 2 9 | grep -F '"mixerRateHz":8000'
+          MEDIA_PROTOCOL=rtm4 RTP_LOAD_LINK=native RTP_LOAD_FAILOVER=down RTC_WORKERS=2 RTC_PORT_COUNT=2 RTP_LOAD_SHARDS=4 RTP_LOAD_NATIVE_BIN=gateway/target/debug/examples/webrtc_load \
+            node tests/e2e/distributed.mjs 5 9 | grep -F '"distributed":true,"native":true,"stations":8,"totalRooms":5,"peers":20'
+          MEDIA_PROTOCOL=rtm4 RTP_LOAD_LINK=native RTP_LOAD_FAILOVER=down RTP_LOAD_BLOCK_STANDBY_LISTENER=1 RTC_WORKERS=2 RTC_PORT_COUNT=2 RTP_LOAD_SHARDS=4 RTP_LOAD_NATIVE_BIN=gateway/target/debug/examples/webrtc_load \
+            node tests/e2e/distributed.mjs 5 9 | grep -E '"blockedHandshakes":[1-9]'
+          MEDIA_PROTOCOL=rtm4 RTP_LOAD_FAILOVER=0 RTC_PORT_COUNT=2 RTP_LOAD_NATIVE_BIN=gateway/target/debug/examples/webrtc_load \
+            node tests/e2e/distributed.mjs 2 8 | grep -E '"stableMirrors":8,"checks":[1-9]'
+          FIREFOX_BIN="$(command -v firefox)" node tests/e2e/console.mjs
+          FIREFOX_BIN="$(command -v firefox)" node tests/e2e/browser.mjs
+          RTP_LOAD_ROUNDS=2 FIREFOX_BIN="$(command -v firefox)" node tests/e2e/load.mjs 2 5
+          for fault in 1 up down; do
+            RTP_LOAD_FAILOVER="$fault" FIREFOX_BIN="$(command -v firefox)" node tests/e2e/load.mjs 2 6
+          done
+      - name: Check loopback and mutual TLS settings in Compose
+        run: |
+          docker compose config --format json | jq -e '
+            [.services.media, .services.gateway] | all(.environment.MEDIA_TLS_CA == null)'
+          export MEDIA_TLS_CA=/run/media-tls/ca.pem MEDIA_TLS_NAME=media
+          export MEDIA_TLS_CERT=/run/media-tls/cert.pem MEDIA_TLS_KEY=/run/media-tls/key.pem
+          docker compose config --format json | jq -e '
+            .services |
+            def identity($role):
+              .environment.MEDIA_TLS_CA == env.MEDIA_TLS_CA and
+              .environment.MEDIA_TLS_CERT == env.MEDIA_TLS_CERT and
+              .environment.MEDIA_TLS_KEY == env.MEDIA_TLS_KEY and
+              any(.volumes[]; .target == "/run/media-tls" and .read_only and
+                  (.source | endswith("/media-tls/" + $role)));
+            (.media | identity("server")) and (.gateway | identity("client")) and
+            .gateway.environment.MEDIA_TLS_NAME == env.MEDIA_TLS_NAME'
+      - run: docker build -t rtp-media:ci media-engine
+      - run: docker build -f gateway/Dockerfile --target migrate -t rtp-migrate:ci .
+      - run: docker build -f gateway/Dockerfile --target gateway -t rtp-gateway:ci .

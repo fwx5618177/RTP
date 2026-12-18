@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RTP · 语音房间</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles.css" />
+  <main>
+    <header><strong>▥ RTP</strong> <a href="/admin">管理控制台 ↗</a></header>
+    <h1>语音房间</h1>
+    <p>
+      邀请其他人加入同一房间，或使用 SIP 软电话拨打
+      <b id="number">9123</b>。建议佩戴耳机。
+    </p>
+    <section class="mode">
+      <button class="alt" id="account-mode">账号登录</button>
+      <button class="alt" id="sign-out" hidden>退出登录</button>
+    </section>
+    <form id="login" hidden>
+      <label for="username">用户名</label>
+      <input id="username" required maxlength="64" autocomplete="username" />
+      <label for="password">密码</label>
+      <input type="password" id="password" required minlength="8" autocomplete="current-password" />
+      <button id="sign-in">登录</button>
+    </form>
+    <form id="identity" autocomplete="off">
+      <section>
+        <input
+          id="display"
+          autocomplete="username"
+          aria-label="显示名"
+          placeholder="显示名"
+          maxlength="32"
+        />
+        <input
+          id="token"
+          type="password"
+          aria-label="访问令牌"
+          placeholder="访问令牌"
+          autocomplete="current-password"
+        />
+      </section>
+    </form>
+    <label for="room">房间号</label>
+    <section>
+      <input id="room" type="number" min="1" max="65535" value="123" required />
+      <button id="join">加入房间</button>
+      <button id="mute" class="alt" hidden>静音</button>
+      <button id="leave" hidden>离开</button>
+    </section>
+    <output id="state" aria-live="polite">等待加入</output>
+    <audio autoplay></audio>
+    <ul id="members"></ul>
+    <hr />
+    <label for="extension">邀请已注册的 SIP 分机</label>
+    <section>
+      <input id="extension" inputmode="numeric" maxlength="10" value="6001" />
+      <button id="dial" class="alt" disabled>呼叫</button>
+    </section>
+    <output id="result" aria-live="polite"></output>
+    <small>临时房间在所有端点离开后自动关闭</small>
+  </main>
+  <script type="module" src="./app.js"></script>
+</html>

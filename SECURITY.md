@@ -1,64 +1,24 @@
-# Security Policy
+# Reporting a security issue
 
-## Supported Versions
+Send a private report to [fwx5618177@gmail.com](mailto:fwx5618177@gmail.com) with `[Security] RTP` in the subject. Keep exploit details and sensitive call information out of public issues and pull requests.
 
-We provide security updates for the following versions:
+## What to include
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.x     | :white_check_mark: |
-| 0.x     | :x:                |
+- The affected commit or image tag and the component involved.
+- The deployment layout, enabled transports and authentication settings.
+- Minimal steps to reproduce with synthetic data, the observed result and the impact.
+- A redacted log excerpt and any temporary mitigation you have tested.
 
-## Reporting a Vulnerability
+Remove access tokens, database URLs, private keys, Digest values, SDP, SRTP key material, resume headers, phone numbers and participant identifiers. Use generated tones when audio is essential to reproduction. Keep real recordings private.
 
-If you discover any security vulnerabilities, please do not create an issue on GitHub. Instead, report them through the following channels:
+## Response
 
-1. Send an email to [fwx5618177@gmail.com](mailto:fwx5618177@gmail.com)
-2. Include "[Security]" prefix in the email subject
-3. Provide detailed description of the vulnerability, including:
-   - Affected versions
-   - Specific vulnerability details
-   - Steps to reproduce
-   - Potential impact scope
+We will acknowledge a report within 48 hours and release a patch within seven days of confirming a vulnerability. Maintainers assess the impact and test fixes privately before publishing an advisory.
 
-We will acknowledge receipt within 48 hours and release a patch within 7 days after confirmation.
+## Deployment checks
 
-## Security Update Process
-
-1. Security team assesses vulnerability severity
-2. Create private security fix branch
-3. Develop and internally test patches
-4. Release new version and update CHANGELOG.md
-5. Disclose vulnerability information in security advisory
-
-## Security Best Practices
-
-### For Developers
-
-- Use the latest stable version
-- Regularly update dependencies
-- Enable automatic security updates
-- Follow principle of least privilege
-- Use secure password storage
-- Validate all user input
-
-### For System Administrators
-
-- Keep OS and software up to date
-- Use firewall to restrict access
-- Enable logging and monitoring
-- Perform regular backups
-- Implement strong password policy
-- Limit privileged account usage
-
-## Known Security Issues
-
-| Issue | Affected Versions | Fixed Version | Severity | Notes |
-| ----- | ----------------- | ------------- | -------- | ----- |
-| None  | -                 | -             | -        | -     |
-
-## Contact
-
-For any security concerns, please contact: [fwx5618177@gmail.com](mailto:fwx5618177@gmail.com)
-
-We commit to responding to all security-related inquiries within 48 hours.
+- The [Compose stack](docker-compose.yml) is for Linux loopback testing. Keep `.env` private and use distinct credentials for administration, media and recording.
+- Use [media mutual TLS](media-engine/README.md#media-mutual-tls) between hosts. For remote browsers, set `PUBLIC_ORIGIN` to the HTTPS origin and forward `/api/` and `/ws` through a proxy that preserves Host and WebSocket upgrades.
+- For [SIP TLS](gateway/src/sip/transport.rs), set `SIP_TRANSPORT=tls`, `SIP_TLS_CERT` and `SIP_TLS_KEY`. Configure `SIP_TLS_CLIENT_CA` for client certificates or `SIP_DIGEST_FILE` for extension authentication. Setting both requires both checks.
+- Restrict the PostgreSQL writer and administration endpoints. Limit access to logs, exports and recordings. Review retained files when removing a node.
+- Use a disposable database for fault tests. Keep test tokens and traffic separate from live calls.

@@ -1,83 +1,118 @@
-version: '3.8'
+# Linux, single-host integration. Production gateways use the same external
+# PostgreSQL cluster and the same ordered list of private media addresses.
+x-runtime: &runtime
+  network_mode: host
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+
+x-db: &db
+  DATABASE_URL: postgresql://rtp:${POSTGRES_PASSWORD:?set a random hex password}@127.0.0.1:${PG_PORT:-55432}/rtp
+
+x-gateway-build: &gateway-build
+  context: .
+  dockerfile: gateway/Dockerfile
+
+# Leave all TLS variables unset for loopback. Both containers use the same
+# paths inside /run/media-tls but mount different identities.
+x-rtm: &rtm
+  MEDIA_TOKEN: ${MEDIA_TOKEN:?set MEDIA_TOKEN}
+  MEDIA_RECORD_TOKEN:
+  MEDIA_TLS_CA:
+  MEDIA_TLS_CERT:
+  MEDIA_TLS_KEY:
+  MEDIA_WORKER_TIMING:
 
 services:
-  # Janus Gateway
-  janus-gateway:
-    container_name: rtp-bridge-janus
-    image: canyan/janus-gateway:latest
-    command: [ "/usr/local/bin/janus", "-F", "/usr/local/etc/janus" ]
-    ports:
-      - "8088:8088"
-      - "8089:8089"
-      - "8889:8889"
-      - "8000:8000"
-      - "7088:7088"
-      - "7089:7089"
-    volumes:
-      - ./dockers/config/janus.jcfg:/usr/local/etc/janus/janus.jcfg
-      - ./dockers/config/janus.eventhandler.sampleevh.jcfg:/usr/local/etc/janus/janus.eventhandler.sampleevh.jcfg
-      - ./dockers/config/janus.plugin.sip.jcfg:/usr/local/etc/janus/janus.plugin.sip.jcfg
-    restart: always
-
-  # MySQL Database
-  mysql:
-    image: mysql:8.0
-    container_name: rtp-bridge-db
+  postgres:
+    image: postgres:16-alpine
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: rtp_bridge
-      MYSQL_USER: rtp
-      MYSQL_PASSWORD: rtp123
+      POSTGRES_USER: rtp
+      POSTGRES_DB: rtp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "3306:3306"
+      - "127.0.0.1:${PG_PORT:-55432}:5432"
     volumes:
-      - db_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      test: ["CMD", "pg_isready", "-U", "rtp", "-d", "rtp"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
 
-  # Redis for session management
-  redis:
-    image: redis:alpine
-    container_name: rtp-bridge-redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: [ "CMD", "redis-cli", "ping" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+  migrate:
+    <<: *runtime
+    build:
+      <<: *gateway-build
+      target: migrate
+    image: ${MIGRATE_IMAGE:-rtp-migrate:local}
+    environment: *db
+    depends_on:
+      postgres:
+        condition: service_healthy
 
-  # Asterisk PBX
-  asterisk:
-    image: andrius/asterisk:latest
-    container_name: rtp-bridge-asterisk
-    privileged: true
-    ports:
-      - "5061:5060/udp" # SIP
-      - "5061:5060/tcp" # SIP
-      - "5038:5038" # AMI
-      - "10000-10100:10000-10100/udp" # RTP ports
-      - "8090:8088" # HTTP (AMI/ARI) - 将内部 8088 端口映射到外部 8090
+  media:
+    <<: *runtime
+    build: ./media-engine
+    image: ${MEDIA_IMAGE:-rtp-media:local}
+    environment:
+      <<: *rtm
+      MEDIA_PORT: ${MEDIA_PORT:-9700}
+      MEDIA_WORKERS:
+      MEDIA_MAX_CONNECTIONS: ${MEDIA_MAX_CONNECTIONS:-2048}
+      MEDIA_LIMITER: ${MEDIA_LIMITER:-0}
     volumes:
-      - ./dockers/config/asterisk:/etc/asterisk
-      - asterisk_sounds:/var/lib/asterisk/sounds
-      - asterisk_storage:/var/spool/asterisk
-    restart: always
-    healthcheck:
-      test: [ "CMD", "asterisk", "-rx", "core show version" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      - ./media-tls/server:/run/media-tls:ro
+
+  gateway:
+    <<: *runtime
+    build:
+      <<: *gateway-build
+      target: gateway
+    image: ${GATEWAY_IMAGE:-rtp-gateway:local}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      media:
+        condition: service_started
+    environment:
+      <<: [*db, *rtm]
+      MEDIA_TLS_NAME:
+      RTP_RECORDING_DIR: /data/recordings
+      RTP_AUDIO_FILTERS: ${RTP_AUDIO_FILTERS:-}
+      MEDIA_PROTOCOL: ${MEDIA_PROTOCOL:-rtm3}
+      MEDIA_REBALANCE_SECS: ${MEDIA_REBALANCE_SECS:-0}
+      MEDIA_HOT_STANDBY: ${MEDIA_HOT_STANDBY:-0}
+      MEDIA_ADDR: ${MEDIA_ADDR:-127.0.0.1:${MEDIA_PORT:-9700}}
+      RTP_TOKEN: ${RTP_TOKEN:?set RTP_TOKEN}
+      RTP_LOG_DIR: /data/logs
+      HTTP_PORT: ${HTTP_PORT:-9501}
+      HTTP_BIND_IP: ${HTTP_BIND_IP:-127.0.0.1}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      SIP_TRANSPORT: ${SIP_TRANSPORT:-udp}
+      SIP_PORT:
+      SIP_TLS_CERT:
+      SIP_TLS_KEY:
+      SIP_AUTO_RESUME: ${SIP_AUTO_RESUME:-0}
+      SIP_TLS_CLIENT_CA:
+      SIP_DIGEST_FILE:
+      SIP_BIND_IP: ${SIP_BIND_IP:-127.0.0.1}
+      SIP_PEERS: ${SIP_PEERS:-127.0.0.1}
+      RTC_BIND_IP: ${RTC_BIND_IP:-127.0.0.1}
+      RTC_OPUS_MODE: ${RTC_OPUS_MODE:-voip}
+      RTC_WORKERS: ${RTC_WORKERS:-0}
+      TOKIO_WORKER_THREADS:
+      RTC_OPUS_COMPLEXITY: ${RTC_OPUS_COMPLEXITY:-5}
+      RTC_PORT:
+      RTC_PORT_COUNT:
+      RTC_PUBLIC_IP: ${RTC_PUBLIC_IP:-127.0.0.1}
+      STUN_URL: ${STUN_URL:-}
+      TURN_URL: ${TURN_URL:-}
+      TURN_SECRET: ${TURN_SECRET:-}
+    volumes:
+      - logs:/data
+      - ./media-tls/client:/run/media-tls:ro
 
 volumes:
-  db_data:
-  redis_data:
-  asterisk_sounds:
-  asterisk_storage:
-
-
+  postgres_data:
+  logs:

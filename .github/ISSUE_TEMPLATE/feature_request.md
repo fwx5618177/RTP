@@ -1,19 +1,18 @@
 ---
 name: Feature request
-about: Suggest an idea for this project
+about: Propose an improvement to RTP
 title: ""
 labels: enhancement
-assignees: ""
 ---
 
-**Is your feature request related to a problem? Please describe.**
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+## Use case
 
-**Describe the solution you'd like**
-A clear and concise description of what you want to happen.
+Who is affected, what are they trying to do and what happens today?
 
-**Describe alternatives you've considered**
-A clear and concise description of any alternative solutions or features you've considered.
+## Desired behavior
 
-**Additional context**
-Add any other context or screenshots about the feature request here.
+Describe a concrete example and how to tell whether the change works. For audio or capacity requests, include the call layout and a measurable target.
+
+## Constraints
+
+Mention any compatibility, deployment or privacy requirements. Include a workaround if you use one. Omit credentials and real call data.

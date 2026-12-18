@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>RTP · 通信控制台</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/admin.css" />
+  <body>
+    <form id="gate" autocomplete="off">
+      <div class="brand"><i></i> RTP</div>
+      <h1>通信控制台</h1>
+      <label for="admin-token">管理员访问令牌</label>
+      <input type="password" id="admin-token" autocomplete="off" required />
+      <button id="enter">进入控制台</button>
+      <output id="auth-error" role="alert"></output>
+      <a href="/">返回语音房间</a>
+    </form>
+    <div id="workspace" hidden>
+      <aside>
+        <div class="brand"><i></i> RTP</div>
+        <nav aria-label="管理功能"></nav>
+        <select id="mobile-nav" aria-label="切换管理功能"></select>
+        <footer><a href="/">语音房间 ↗</a><button id="logout">退出管理</button></footer>
+      </aside>
+      <main>
+        <header>
+          <div>
+            <small>通信控制台</small>
+            <h1 id="title">运行概览</h1>
+          </div>
+          <div class="tools">
+            <small id="updated"></small><button id="reload" class="light">↻ 刷新</button>
+          </div>
+        </header>
+        <output id="feedback" role="status"></output>
+        <div id="actions"></div>
+        <div id="rows"></div>
+      </main>
+    </div>
+    <dialog id="confirm">
+      <form method="dialog">
+        <h2 id="confirm-title"></h2>
+        <div id="fields"></div>
+        <div class="tools">
+          <button value="cancel" class="light" formnovalidate>取消</button
+          ><button value="yes" id="confirm-yes">确认</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="details">
+      <form method="dialog"><button class="light">关闭</button></form>
+      <div></div>
+    </dialog>
+    <script type="module" src="/admin.js"></script>
+  </body>
+</html>

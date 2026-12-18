@@ -1,33 +1,24 @@
 ---
 name: Bug report
-about: Create a report to help us improve
+about: Report a reproducible problem with RTP
 title: ""
 labels: bug
-assignees: ""
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+<!-- Report vulnerabilities privately using SECURITY.md. Remove tokens, keys, raw SDP, phone numbers and personal data. -->
 
-**To Reproduce**
-Steps to reproduce the behavior:
+## What happened?
 
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+Describe the expected result and the behavior you observed. For audio problems, identify which side could hear the other.
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+## Reproduction
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+1. Describe the starting configuration and number of gateways, mixers and participants.
+2. List the actions or commands that reproduce the problem.
+3. State how often it occurs and whether a reconnect restores service.
 
-**Environment (please complete the following information):**
+## Environment and evidence
 
-- OS: [e.g. iOS]
-- PHP Version [e.g. 8.4]
-- Swoole Version [e.g. 6.0.0]
-
-**Additional context**
-Add any other context about the problem here.
+- Commit or image tag, OS and deployment method
+- Browser or SIP client, transport, codec and media protocol if relevant
+- Redacted error or test result, including the failing phase and units for any timing measurements

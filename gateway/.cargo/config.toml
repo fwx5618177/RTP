@@ -1,0 +1,6 @@
+# Homebrew GNU ar can precede Apple's archiver on PATH and emit ELF-style
+# archives that ld64 cannot link. Only select an archiver for macOS targets.
+[env]
+AR_aarch64_apple_darwin = "/usr/bin/ar"
+AR_x86_64_apple_darwin = "/usr/bin/ar"
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"

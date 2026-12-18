@@ -1,0 +1,166 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #edf2ef;
+  color: #183b35;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+main {
+  width: min(92%, 520px);
+  background: white;
+  padding: clamp(24px, 6vw, 44px);
+  border-radius: 24px;
+  box-shadow: 0 16px 64px #203e3510;
+}
+header,
+section {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+header {
+  justify-content: space-between;
+  color: #53716a;
+  font: 600 13px monospace;
+  letter-spacing: 0.07em;
+}
+strong {
+  font-size: 19px;
+  color: #096f5b;
+}
+h1 {
+  font-size: 28px;
+  margin: 32px 0 8px;
+}
+p,
+output {
+  display: block;
+  margin: 8px 0 20px;
+  font-size: 14px;
+  color: #53716a;
+  line-height: 1.6;
+}
+input,
+button {
+  min-width: 0;
+  color: inherit;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font: inherit;
+  border: 1px solid #d6dfdc;
+}
+input {
+  flex: 1;
+  background: #f4f7f5;
+  font: 600 20px monospace;
+  width: 100%;
+}
+button {
+  cursor: pointer;
+  background: #096f5b;
+  color: white;
+  border-color: transparent;
+  font-weight: 600;
+}
+button.alt {
+  background: white;
+  color: inherit;
+  border-color: #d6dfdc;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:not(:disabled):hover {
+  filter: brightness(0.9);
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 22px 0 10px;
+}
+hr {
+  border: 0;
+  border-top: 1px solid #e3eae8;
+  margin: 28px 0;
+}
+small {
+  color: #53716a;
+}
+
+#members {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#members li {
+  padding: 10px 0;
+  border-bottom: 1px solid #edf2ef;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#members li::before {
+  content: "●";
+  color: #129d7d;
+  margin-right: 8px;
+}
+#token,
+#display {
+  font: inherit;
+}
+main {
+  margin: 24px auto;
+}
+section button {
+  flex: none;
+}
+@media (max-width: 460px) {
+  section {
+    flex-wrap: wrap;
+  }
+  section input {
+    min-width: 100px;
+  }
+}
+
+#members .speaker {
+  color: #14805d;
+  font-weight: 650;
+}
+header a {
+  color: #096f5b;
+  text-decoration: none;
+  font: 500 14px system-ui;
+}
+.mode {
+  margin: 0 0 12px;
+}
+.mode button {
+  padding: 5px 0;
+  border: 0;
+  color: #096f5b;
+  font-size: 14px;
+}
+#login {
+  padding-bottom: 16px;
+}
+#login button {
+  margin-top: 14px;
+  width: 100%;
+}
+#username,
+#password {
+  font: inherit;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}

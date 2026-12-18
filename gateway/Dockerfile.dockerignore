@@ -1,0 +1,13 @@
+**
+!gateway/Cargo.toml
+!gateway/Cargo.lock
+!gateway/.cargo/config.toml
+!gateway/src/
+!database/queries/
+!database/migrations/
+!frontend/index.html
+!frontend/styles.css
+!frontend/app.js
+!frontend/admin.html
+!frontend/admin.css
+!frontend/admin.js
